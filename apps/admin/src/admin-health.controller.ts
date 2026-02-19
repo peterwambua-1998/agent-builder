@@ -1,0 +1,40 @@
+// 1. ADMIN SERVICE - Health Check Handler (admin-health.controller.ts)
+import { Controller } from '@nestjs/common';
+import { MessagePattern } from '@nestjs/microservices';
+
+@Controller()
+export class AdminHealthController {
+    @MessagePattern({ cmd: 'health_check' })
+    handleHealthCheck() {
+        return {
+            status: 'ok',
+            timestamp: new Date(),
+            service: 'ADMIN_SERVICE',
+            message: 'Admin service is healthy'
+        };
+    }
+
+    // Optional: Add more detailed health checks
+    @MessagePattern({ cmd: 'detailed_health_check' })
+    handleDetailedHealthCheck() {
+        return {
+            status: 'ok',
+            timestamp: new Date(),
+            service: 'ADMIN_SERVICE',
+            details: {
+                database: 'connected',
+                memory: this.getMemoryUsage(),
+                uptime: process.uptime()
+            }
+        };
+    }
+
+    private getMemoryUsage() {
+        const memUsage = process.memoryUsage();
+        return {
+            rss: `${Math.round(memUsage.rss / 1024 / 1024)} MB`,
+            heapTotal: `${Math.round(memUsage.heapTotal / 1024 / 1024)} MB`,
+            heapUsed: `${Math.round(memUsage.heapUsed / 1024 / 1024)} MB`
+        };
+    }
+}
